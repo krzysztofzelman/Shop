@@ -1,22 +1,22 @@
 # Shop
 
-Projekt edukacyjny aplikacji e-commerce, rozwijany podczas nauki C# i .NET. Zawiera API, frontend Blazor oraz wspólne modele aplikacji.
+An educational e-commerce application developed while learning C# and .NET. It contains an API, a Blazor frontend and shared application models.
 
-## Technologie
+## Technology stack
 
-- C# i .NET 10
+- C# and .NET 10
 - ASP.NET Core Web API
 - Blazor
 - SQLite
-- Docker i Docker Compose
+- Docker and Docker Compose
 
-## Struktura
+## Project structure
 
-- `src/Shop.Api` — kontrolery produktów, zamówień, pozycji zamówień i użytkowników.
-- `src/Shop.Web` — interfejs Blazor.
-- `src/Shop.Shared` — wspólne modele.
-- `docker-compose.yml` — konfiguracja usług API i frontend.
+- `src/Shop.Api` — controllers for products, orders, order items and users.
+- `src/Shop.Web` — Blazor frontend.
+- `src/Shop.Shared` — shared models.
+- `docker-compose.yml` — API and frontend service configuration.
 
 ## Status
 
-Projekt rozwojowy, nie jest gotowym produkcyjnym sklepem. Konfigurację i dane lokalne należy sprawdzić przed uruchomieniem lub wdrożeniem. Nie należy używać rzeczywistych danych klientów w środowisku testowym.
+This is a development and learning project, not a production-ready online store. Review local configuration and data before running or deploying it. Do not use real customer data in a test environment.
