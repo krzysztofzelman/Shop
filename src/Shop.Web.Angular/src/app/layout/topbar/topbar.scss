@@ -142,6 +142,19 @@
 }
 
 @media (max-width: 640px) {
+  .topbar {
+    gap: 8px;
+    padding: 0 12px;
+  }
+
+  .topbar__left {
+    gap: 8px;
+  }
+
+  .topbar__right {
+    gap: 6px;
+  }
+
   .user-chip__meta,
   .user-chip__chevron {
     display: none;
@@ -149,5 +162,13 @@
 
   .user-chip {
     padding: 4px;
+  }
+
+  :host ::ng-deep .topbar__login .p-button-label {
+    display: none;
+  }
+
+  :host ::ng-deep .topbar__login {
+    padding: 0;
   }
 }

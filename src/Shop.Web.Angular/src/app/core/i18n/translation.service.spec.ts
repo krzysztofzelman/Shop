@@ -13,11 +13,21 @@ function setup() {
 }
 
 describe('TranslationService', () => {
+  let metaDescription: HTMLMetaElement;
+
   beforeEach(() => {
     installTestStorage();
     window.localStorage.clear();
     document.documentElement.lang = 'pl';
     document.title = '';
+    document.querySelector('meta[name="description"]')?.remove();
+    metaDescription = document.createElement('meta');
+    metaDescription.name = 'description';
+    document.head.appendChild(metaDescription);
+  });
+
+  afterEach(() => {
+    metaDescription.remove();
   });
 
   it('defaults to Polish, updates the document and persists the language', () => {
@@ -27,6 +37,7 @@ describe('TranslationService', () => {
     expect(i18n.t('nav.products')).toBe('Produkty');
     expect(document.documentElement.lang).toBe('pl');
     expect(document.title).toBe('Shop — panel sklepu');
+    expect(metaDescription.content).toBe('Shop — panel sklepu');
     expect(window.localStorage.getItem('shop.lang')).toBe('pl');
   });
 
@@ -40,6 +51,7 @@ describe('TranslationService', () => {
     expect(i18n.t('error.tooManyRequests', { seconds: 30 })).toContain('30');
     expect(document.documentElement.lang).toBe('en');
     expect(document.title).toBe('Shop — store console');
+    expect(metaDescription.content).toBe('Shop — store console');
     expect(window.localStorage.getItem('shop.lang')).toBe('en');
   });
 

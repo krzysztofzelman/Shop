@@ -53,7 +53,7 @@
           [value]="groupedItems()"
           [tableStyle]="{ 'min-width': '560px' }"
           styleClass="orders-table__grid"
-          [attr.aria-label]="i18n.t('orders.itemsTableLabel')"
+          [pt]="{ table: { 'aria-label': i18n.t('orders.itemsTableLabel') } }"
         >
           <ng-template #header>
             <tr>

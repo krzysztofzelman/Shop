@@ -2,6 +2,7 @@ import type { TranslationDictionary } from './translation.model';
 
 export const translationsEn: TranslationDictionary = {
   'document.title': 'Shop — store console',
+  'document.description': 'Shop — store console',
   'app.name': 'Shop',
   'app.tagline': 'Store console',
 
@@ -31,6 +32,7 @@ export const translationsEn: TranslationDictionary = {
   'home.ordersTitle': 'Orders',
   'home.ordersText': 'List of placed orders and their items.',
   'home.open': 'Open',
+  'home.cardsLabel': 'Modules',
   'home.sessionTitle': 'Current session',
   'home.sessionUnknown': 'Checking session…',
   'home.sessionGuest': 'You are not signed in.',

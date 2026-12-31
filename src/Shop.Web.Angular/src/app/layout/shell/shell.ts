@@ -16,4 +16,15 @@ import { Topbar } from '../topbar/topbar';
 export class Shell {
   protected readonly i18n = inject(TranslationService);
   protected readonly sidebarOpen = signal(false);
+
+  protected skipToContent(event: Event): void {
+    event.preventDefault();
+    const main = document.getElementById('main-content');
+    if (!main) {
+      return;
+    }
+
+    main.focus({ preventScroll: true });
+    main.scrollIntoView({ block: 'start' });
+  }
 }

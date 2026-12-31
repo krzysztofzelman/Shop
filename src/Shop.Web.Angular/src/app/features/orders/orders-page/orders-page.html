@@ -25,7 +25,7 @@
           [loading]="loading()"
           [tableStyle]="{ 'min-width': '520px' }"
           styleClass="orders-table__grid"
-          [attr.aria-label]="i18n.t('orders.tableLabel')"
+          [pt]="{ table: { 'aria-label': i18n.t('orders.tableLabel') } }"
         >
           <ng-template #header>
             <tr>

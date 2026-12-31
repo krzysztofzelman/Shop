@@ -36,6 +36,6 @@ Build produkcyjny trafia do `dist/shop-web/browser`.
 - `src/app/core` — konfiguracja, sesja i guardy, interceptory HTTP, tłumaczenia PL/EN, motyw.
 - `src/app/shared` — modele DTO i komponenty wielokrotnego użytku.
 - `src/app/layout` — shell, sidebar, topbar, strona 404.
-- `src/app/features` — strona główna, logowanie, moduły produktów i zamówień (na razie placeholdery).
+- `src/app/features` — strona główna, logowanie, moduły produktów i zamówień.
 
 Sesja jest utrzymywana wyłącznie w ciasteczku HttpOnly ustawianym przez API; frontend nie zapisuje tokenów ani haseł w `localStorage`/`sessionStorage`.

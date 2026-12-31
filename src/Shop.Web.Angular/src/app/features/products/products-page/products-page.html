@@ -60,7 +60,7 @@
           [currentPageReportTemplate]="pageReport()"
           [tableStyle]="{ 'min-width': '760px' }"
           styleClass="products-table__grid"
-          [attr.aria-label]="i18n.t('products.tableLabel')"
+          [pt]="{ table: { 'aria-label': i18n.t('products.tableLabel') } }"
           (onPage)="onPage($event)"
         >
           <ng-template #header>

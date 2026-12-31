@@ -1,5 +1,6 @@
 export const translationsPl = {
   'document.title': 'Shop — panel sklepu',
+  'document.description': 'Shop — panel sklepu',
   'app.name': 'Shop',
   'app.tagline': 'Panel sklepu',
 
@@ -29,6 +30,7 @@ export const translationsPl = {
   'home.ordersTitle': 'Zamówienia',
   'home.ordersText': 'Lista złożonych zamówień i ich pozycji.',
   'home.open': 'Otwórz',
+  'home.cardsLabel': 'Moduły',
   'home.sessionTitle': 'Bieżąca sesja',
   'home.sessionUnknown': 'Sprawdzanie sesji…',
   'home.sessionGuest': 'Nie jesteś zalogowany.',

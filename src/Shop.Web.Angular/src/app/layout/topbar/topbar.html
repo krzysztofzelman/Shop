@@ -61,7 +61,9 @@
       <p-menu #userMenu [model]="userMenuItems()" [popup]="true" appendTo="body" />
     } @else {
       <p-button
+        styleClass="topbar__login"
         [label]="i18n.t('auth.login')"
+        [ariaLabel]="i18n.t('auth.login')"
         icon="pi pi-sign-in"
         [outlined]="true"
         (onClick)="openLogin()"

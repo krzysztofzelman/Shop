@@ -51,6 +51,9 @@ export class TranslationService {
     if (typeof document !== 'undefined') {
       document.documentElement.lang = language;
       document.title = dictionary['document.title'];
+      document
+        .querySelector('meta[name="description"]')
+        ?.setAttribute('content', dictionary['document.description']);
     }
 
     try {
