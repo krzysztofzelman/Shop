@@ -1,0 +1,21 @@
+[Unit]
+Description=Shop API (ASP.NET Core Runtime 10)
+After=network.target
+
+[Service]
+Type=simple
+User=shop
+Group=shop
+WorkingDirectory=/opt/shop/api
+ExecStart=/usr/bin/dotnet /opt/shop/api/Shop.Api.dll
+EnvironmentFile=/etc/shop/shop-api.env
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/shop
+
+[Install]
+WantedBy=multi-user.target

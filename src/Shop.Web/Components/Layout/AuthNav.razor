@@ -3,6 +3,7 @@
 @using Microsoft.AspNetCore.Components
 @inject AuthState Auth
 @inject NavigationManager Nav
+@inject HttpClient Http
 
 @if (Auth.IsLoggedIn)
 {
@@ -24,8 +25,15 @@ else
         StateHasChanged();
     }
 
-    private void Logout()
+    private async Task Logout()
     {
+        try
+        {
+            await Http.PostAsync("api/User/Logout", null);
+        }
+        catch
+        {
+        }
         Auth.IsLoggedIn = false;
         Auth.Token = "";
         Nav.NavigateTo("/login");

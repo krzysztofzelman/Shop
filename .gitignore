@@ -4,3 +4,8 @@ obj/
 *.user
 body.json
 .env
+database/
+*.db
+*.db-wal
+*.db-shm
+*.db-journal

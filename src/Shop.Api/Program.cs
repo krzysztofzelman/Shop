@@ -1,31 +1,43 @@
+using Microsoft.AspNetCore.Identity;
 using Microsoft.Data.Sqlite;
+
 var builder = WebApplication.CreateBuilder(args);
 
-// Add services to the container.
+string connectionString = ShopDatabase.ResolveConnectionString(
+    builder.Configuration.GetConnectionString("ShopDb"),
+    builder.Environment.ContentRootPath);
+builder.Configuration["ConnectionStrings:ShopDb"] = connectionString;
+
+if (args.Contains("--create-admin", StringComparer.OrdinalIgnoreCase))
+{
+    Environment.ExitCode = AdminCli.Run(connectionString, args);
+    return;
+}
 
 builder.Services.AddControllers();
-// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
+builder.Services.AddSingleton<PasswordHasher<User>>();
+builder.Services.AddSingleton<LoginAttemptLimiter>();
 
 var app = builder.Build();
 
-// Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
 }
 
-string cs = builder.Configuration.GetConnectionString("ShopDb") ?? "";
+ShopDatabase.EnsureSchema(connectionString);
+
 app.Use(async (context, next) =>
 {
-    if (context.Request.Path.StartsWithSegments("/api/User"))
+    if (IsPublicEndpoint(context))
     {
         await next();
         return;
     }
 
     string token = context.Request.Headers["X-Token"].ToString();
-    if (TokenExists(token) == false)
+    if (!TokenIsValid(token))
     {
         context.Response.StatusCode = 401;
         await context.Response.WriteAsync("Unauthorized");
@@ -37,60 +49,40 @@ app.Use(async (context, next) =>
 app.UseAuthorization();
 
 app.MapControllers();
-using (SqliteConnection connection = new SqliteConnection(cs))
+
+app.Run();
+
+static bool IsPublicEndpoint(HttpContext context)
 {
-    connection.Open();
-    SqliteCommand command = connection.CreateCommand();
-    command.CommandText = "CREATE TABLE IF NOT EXISTS Products (Id INTEGER PRIMARY KEY AUTOINCREMENT, Name TEXT, Quantity INTEGER, Price REAL)";
-    command.ExecuteNonQuery();
-}
-using (SqliteConnection connection = new SqliteConnection(cs))
-{
-    connection.Open();
-    SqliteCommand command = connection.CreateCommand();
-    command.CommandText = "CREATE TABLE IF NOT EXISTS Orders (Id INTEGER PRIMARY KEY AUTOINCREMENT, Date TEXT)";
-    command.ExecuteNonQuery();
-}
-using (SqliteConnection connection = new SqliteConnection(cs))
-{
-    connection.Open();
-    SqliteCommand command = connection.CreateCommand();
-    command.CommandText = "CREATE TABLE IF NOT EXISTS OrderItems (Id INTEGER PRIMARY KEY AUTOINCREMENT, OrderId INTEGER, ProductId INTEGER, Quantity INTEGER, Price REAL)";
-    command.ExecuteNonQuery();
-}
-using (SqliteConnection connection = new SqliteConnection(cs))
-{
-    connection.Open();
-    SqliteCommand command = connection.CreateCommand();
-    command.CommandText = "CREATE TABLE IF NOT EXISTS Users (Id INTEGER PRIMARY KEY AUTOINCREMENT, Login TEXT, Password TEXT)";
-    command.ExecuteNonQuery();
-}
-using (SqliteConnection connection = new SqliteConnection(cs))
-{
-    connection.Open();
-    SqliteCommand command = connection.CreateCommand();
-    command.CommandText = "CREATE TABLE IF NOT EXISTS Tokens (Id INTEGER PRIMARY KEY AUTOINCREMENT, UserId INTEGER, Value TEXT)";
-    command.ExecuteNonQuery();
+    if (!HttpMethods.IsPost(context.Request.Method))
+    {
+        return false;
+    }
+    string path = context.Request.Path.Value ?? "";
+    if (path.Length > 1)
+    {
+        path = path.TrimEnd('/');
+    }
+    return path.Equals("/api/User/Login", StringComparison.OrdinalIgnoreCase);
 }
 
-bool TokenExists(string token)
+bool TokenIsValid(string token)
 {
-    using (SqliteConnection connection = new SqliteConnection(cs))
+    if (string.IsNullOrWhiteSpace(token))
+    {
+        return false;
+    }
+
+    using (SqliteConnection connection = new SqliteConnection(connectionString))
     {
         connection.Open();
         SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT Id FROM Tokens WHERE Value = @Value";
-        command.Parameters.AddWithValue("@Value", token);
+        command.CommandText = "SELECT Id FROM AuthTokens WHERE TokenHash = @TokenHash AND RevokedAt IS NULL AND ExpiresAt > @Now LIMIT 1";
+        command.Parameters.AddWithValue("@TokenHash", AuthTokens.Hash(token.Trim()));
+        command.Parameters.AddWithValue("@Now", DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
         using (SqliteDataReader reader = command.ExecuteReader())
         {
-            if (reader.Read())
-            {
-                return true;
-            }
+            return reader.Read();
         }
     }
-    return false;
-
 }
-
-app.Run();
