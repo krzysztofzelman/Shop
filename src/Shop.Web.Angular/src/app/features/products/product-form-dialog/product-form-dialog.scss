@@ -1,0 +1,77 @@
+:host {
+  display: block;
+}
+
+:host ::ng-deep .product-dialog .p-dialog-header {
+  padding: 18px 22px 12px;
+}
+
+:host ::ng-deep .product-dialog .p-dialog-content {
+  padding: 4px 22px 18px;
+}
+
+.product-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.product-form__error {
+  display: block;
+}
+
+.product-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.product-form__field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.product-form__field input[pInputText] {
+  width: 100%;
+}
+
+:host ::ng-deep .product-form__field .p-inputnumber {
+  width: 100%;
+}
+
+:host ::ng-deep .product-form__field .p-inputnumber-input {
+  width: 100%;
+}
+
+.product-form__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 14px;
+}
+
+.product-form__validation {
+  color: var(--app-danger);
+  font-size: 0.78rem;
+}
+
+.product-form__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+@media (max-width: 480px) {
+  .product-form__row {
+    grid-template-columns: 1fr;
+  }
+
+  .product-form__actions {
+    flex-direction: column-reverse;
+  }
+
+  .product-form__actions p-button {
+    width: 100%;
+  }
+}

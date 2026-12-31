@@ -1,0 +1,87 @@
+<p-dialog
+  [visible]="visible()"
+  (visibleChange)="visible.set($event)"
+  [header]="i18n.t(dialogHeader())"
+  [modal]="true"
+  [draggable]="false"
+  [resizable]="false"
+  [closable]="!saving()"
+  [closeOnEscape]="!saving()"
+  [blockScroll]="true"
+  [style]="{ width: '460px' }"
+  [breakpoints]="{ '640px': '92vw' }"
+  styleClass="product-dialog"
+>
+  <form class="product-form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    @if (serverError(); as message) {
+      <p-message severity="error" styleClass="product-form__error">{{ message }}</p-message>
+    }
+
+    <div class="product-form__field">
+      <label for="product-name">{{ i18n.t('products.nameLabel') }}</label>
+      <input
+        id="product-name"
+        type="text"
+        pInputText
+        formControlName="name"
+        autocomplete="off"
+        [placeholder]="i18n.t('products.namePlaceholder')"
+        [invalid]="nameControl.touched && nameControl.invalid"
+      />
+      @if (nameControl.touched && nameControl.invalid) {
+        <small class="product-form__validation">{{ i18n.t('products.validation.nameRequired') }}</small>
+      }
+    </div>
+
+    <div class="product-form__row">
+      <div class="product-form__field">
+        <label for="product-quantity">{{ i18n.t('products.quantityLabel') }}</label>
+        <p-inputnumber
+          inputId="product-quantity"
+          formControlName="quantity"
+          [useGrouping]="false"
+          [maxFractionDigits]="0"
+          [allowEmpty]="true"
+          [placeholder]="i18n.t('products.quantityPlaceholder')"
+        />
+        @if (quantityControl.touched && quantityControl.invalid) {
+          <small class="product-form__validation">{{ i18n.t(quantityErrorKey()) }}</small>
+        }
+      </div>
+
+      <div class="product-form__field">
+        <label for="product-price">{{ i18n.t('products.priceLabel') }}</label>
+        <input
+          id="product-price"
+          type="text"
+          pInputText
+          inputmode="decimal"
+          formControlName="price"
+          autocomplete="off"
+          [placeholder]="i18n.t('products.pricePlaceholder')"
+          [invalid]="priceControl.touched && priceControl.invalid"
+        />
+        @if (priceControl.touched && priceControl.invalid) {
+          <small class="product-form__validation">{{ i18n.t(priceErrorKey()) }}</small>
+        }
+      </div>
+    </div>
+
+    <div class="product-form__actions">
+      <p-button
+        type="button"
+        [label]="i18n.t('products.cancel')"
+        severity="secondary"
+        [outlined]="true"
+        [disabled]="saving()"
+        (onClick)="visible.set(false)"
+      />
+      <p-button
+        type="submit"
+        [label]="saving() ? i18n.t('products.saving') : i18n.t('products.save')"
+        [icon]="saving() ? 'pi pi-spin pi-spinner' : 'pi pi-check'"
+        [disabled]="saving()"
+      />
+    </div>
+  </form>
+</p-dialog>

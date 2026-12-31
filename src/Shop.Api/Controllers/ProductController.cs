@@ -1,3 +1,4 @@
+using System.Globalization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.Sqlite;
 
@@ -18,14 +19,26 @@ public class ProductController : ControllerBase
         List<Product> products = new List<Product>();
         string connectionString = _config.GetConnectionString("ShopDb") ?? "";
         int pageSize = 10;
+        if (page < 1)
+        {
+            page = 1;
+        }
         int skip = (page - 1) * pageSize;
+        string searchPattern = "%" + (search ?? "").Trim() + "%";
 
         using (SqliteConnection connection = new SqliteConnection(connectionString))
         {
             connection.Open();
+
+            SqliteCommand countCommand = connection.CreateCommand();
+            countCommand.CommandText = "SELECT COUNT(*) FROM Products WHERE Name LIKE @Search";
+            countCommand.Parameters.AddWithValue("@Search", searchPattern);
+            int totalCount = Convert.ToInt32(countCommand.ExecuteScalar());
+            Response.Headers["X-Total-Count"] = totalCount.ToString(CultureInfo.InvariantCulture);
+
             SqliteCommand command = connection.CreateCommand();
             command.CommandText = "SELECT Id, Name, Quantity, Price FROM Products WHERE Name LIKE @Search ORDER BY Id LIMIT @Take OFFSET @Skip";
-            command.Parameters.AddWithValue("@Search", "%" + search.Trim() + "%");
+            command.Parameters.AddWithValue("@Search", searchPattern);
             command.Parameters.AddWithValue("@Take", pageSize);
             command.Parameters.AddWithValue("@Skip", skip);
             SqliteDataReader reader = command.ExecuteReader();

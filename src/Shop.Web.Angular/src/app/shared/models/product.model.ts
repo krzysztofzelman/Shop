@@ -6,3 +6,8 @@ export interface Product {
 }
 
 export type ProductPayload = Omit<Product, 'id'>;
+
+export interface ProductPage {
+  items: Product[];
+  total: number;
+}

@@ -2,6 +2,7 @@ export const APP_CONFIG = {
   apiBaseUrl: '/api',
   endpoints: {
     session: '/api/Session',
+    products: '/api/Product',
   },
   storageKeys: {
     language: 'shop.lang',

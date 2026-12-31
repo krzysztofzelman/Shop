@@ -29,7 +29,7 @@
   height: 40px;
   border-radius: var(--app-radius-md);
   background: var(--app-accent);
-  color: #ffffff;
+  color: var(--app-on-accent);
   font-size: 1.15rem;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -125,11 +125,11 @@
   bottom: 8px;
   width: 3px;
   border-radius: 0 3px 3px 0;
-  background: var(--app-accent);
+  background: var(--app-sidebar-accent);
 }
 
 .sidebar__link.is-active i {
-  color: #93c5fd;
+  color: var(--app-sidebar-accent);
 }
 
 .sidebar__footer {
