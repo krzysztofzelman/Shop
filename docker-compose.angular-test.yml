@@ -1,0 +1,40 @@
+name: shop-angular-test
+
+services:
+  shop-api:
+    build:
+      context: .
+      dockerfile: src/Shop.Api/Dockerfile
+    restart: "no"
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__ShopDb=Data Source=/app/data/shop.db
+    volumes:
+      - shop-data:/app/data
+    expose:
+      - "8080"
+    networks:
+      - shop-net
+
+  shop-web:
+    build:
+      context: .
+      dockerfile: src/Shop.Web.Angular/Dockerfile
+    restart: "no"
+    ports:
+      - "127.0.0.1:5108:8080"
+    depends_on:
+      - shop-api
+    networks:
+      - shop-net
+
+volumes:
+  shop-data:
+
+networks:
+  shop-net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.31.0.0/24
+          gateway: 172.31.0.1

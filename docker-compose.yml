@@ -19,12 +19,8 @@ services:
   shop-web:
     build:
       context: .
-      dockerfile: src/Shop.Web/Dockerfile
+      dockerfile: src/Shop.Web.Angular/Dockerfile
     restart: unless-stopped
-    environment:
-      - ASPNETCORE_ENVIRONMENT=Production
-      - ApiUrl=http://shop-api:8080
-      - TrustedProxies=172.30.0.1
     ports:
       - "127.0.0.1:5107:8080"
     depends_on:

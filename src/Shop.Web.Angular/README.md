@@ -31,6 +31,13 @@ npm test -- --watch=false
 
 Build produkcyjny trafia do `dist/shop-web/browser`.
 
+## Docker
+
+- `Dockerfile` — wieloetapowy build: `node:22-alpine` (`npm ci`, `ng build --configuration production`) → `nginxinc/nginx-unprivileged:1.29-alpine` (UID 101, bez Node.js w obrazie runtime), port 8080.
+- `nginx/default.conf` — routing SPA (`try_files $uri $uri/ /index.html`), proxy `/api/` do `http://shop-api:8080`, cache i nagłówki bezpieczeństwa; `nginx/shop-security-headers.conf` — wspólne nagłówki.
+- Produkcyjnie `docker-compose.yml` buduje `shop-web` z tego Dockerfile i publikuje `127.0.0.1:5107:8080`.
+- Izolowane testy kontenerowe: `docker compose -f docker-compose.angular-test.yml up -d --build` (projekt `shop-angular-test`, port `127.0.0.1:5108`, osobna sieć/wolumen). Szczegóły w `ANGULAR_FRONTEND_STAGE7.md`.
+
 ## Struktura
 
 - `src/app/core` — konfiguracja, sesja i guardy, interceptory HTTP, tłumaczenia PL/EN, motyw.
