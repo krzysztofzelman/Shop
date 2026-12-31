@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Identity;
-using Microsoft.Data.Sqlite;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -18,6 +17,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddSingleton<PasswordHasher<User>>();
 builder.Services.AddSingleton<LoginAttemptLimiter>();
+builder.Services.AddSingleton<ShopAuth>();
+builder.Services.AddSingleton<OriginPolicy>();
 
 var app = builder.Build();
 
@@ -28,21 +29,59 @@ if (app.Environment.IsDevelopment())
 
 ShopDatabase.EnsureSchema(connectionString);
 
+ShopAuth shopAuth = app.Services.GetRequiredService<ShopAuth>();
+OriginPolicy originPolicy = app.Services.GetRequiredService<OriginPolicy>();
+
 app.Use(async (context, next) =>
 {
-    if (IsPublicEndpoint(context))
+    if (RequiresCsrfCheck(context))
+    {
+        string origin = context.Request.Headers["Origin"].ToString();
+        string requestedWith = context.Request.Headers[OriginPolicy.RequiredHeaderName].ToString();
+        if (!originPolicy.IsAllowedOrigin(origin)
+            || !string.Equals(requestedWith, OriginPolicy.RequiredHeaderValue, StringComparison.Ordinal))
+        {
+            context.Response.StatusCode = StatusCodes.Status403Forbidden;
+            await context.Response.WriteAsync("Forbidden: CSRF check failed");
+            return;
+        }
+    }
+
+    await next();
+});
+
+app.Use(async (context, next) =>
+{
+    if (IsPublicEndpoint(context) || IsSessionEndpoint(context))
     {
         await next();
         return;
     }
 
-    string token = context.Request.Headers["X-Token"].ToString();
-    if (!TokenIsValid(token))
+    bool hasSessionCookie = !string.IsNullOrWhiteSpace(context.Request.Cookies[SessionCookie.Name]);
+    string headerToken = context.Request.Headers["X-Token"].ToString();
+    bool hasLegacyToken = !string.IsNullOrWhiteSpace(headerToken);
+
+    if (hasSessionCookie && hasLegacyToken)
     {
-        context.Response.StatusCode = 401;
+        context.Response.StatusCode = StatusCodes.Status400BadRequest;
+        await context.Response.WriteAsync("Ambiguous authentication");
+        return;
+    }
+
+    string token = hasLegacyToken
+        ? headerToken
+        : hasSessionCookie
+            ? context.Request.Cookies[SessionCookie.Name] ?? ""
+            : "";
+
+    if (!shopAuth.TokenIsValid(token))
+    {
+        context.Response.StatusCode = StatusCodes.Status401Unauthorized;
         await context.Response.WriteAsync("Unauthorized");
         return;
     }
+
     await next();
 });
 
@@ -51,6 +90,32 @@ app.UseAuthorization();
 app.MapControllers();
 
 app.Run();
+
+static bool RequiresCsrfCheck(HttpContext context)
+{
+    bool unsafeMethod = HttpMethods.IsPost(context.Request.Method)
+        || HttpMethods.IsPut(context.Request.Method)
+        || HttpMethods.IsPatch(context.Request.Method)
+        || HttpMethods.IsDelete(context.Request.Method);
+    if (!unsafeMethod)
+    {
+        return false;
+    }
+
+    if (IsSessionEndpoint(context))
+    {
+        return true;
+    }
+
+    if (IsPublicEndpoint(context))
+    {
+        return false;
+    }
+
+    bool hasSessionCookie = !string.IsNullOrWhiteSpace(context.Request.Cookies[SessionCookie.Name]);
+    bool hasLegacyToken = !string.IsNullOrWhiteSpace(context.Request.Headers["X-Token"].ToString());
+    return hasSessionCookie && !hasLegacyToken;
+}
 
 static bool IsPublicEndpoint(HttpContext context)
 {
@@ -66,23 +131,14 @@ static bool IsPublicEndpoint(HttpContext context)
     return path.Equals("/api/User/Login", StringComparison.OrdinalIgnoreCase);
 }
 
-bool TokenIsValid(string token)
+static bool IsSessionEndpoint(HttpContext context)
 {
-    if (string.IsNullOrWhiteSpace(token))
+    string path = context.Request.Path.Value ?? "";
+    if (path.Length > 1)
     {
-        return false;
+        path = path.TrimEnd('/');
     }
-
-    using (SqliteConnection connection = new SqliteConnection(connectionString))
-    {
-        connection.Open();
-        SqliteCommand command = connection.CreateCommand();
-        command.CommandText = "SELECT Id FROM AuthTokens WHERE TokenHash = @TokenHash AND RevokedAt IS NULL AND ExpiresAt > @Now LIMIT 1";
-        command.Parameters.AddWithValue("@TokenHash", AuthTokens.Hash(token.Trim()));
-        command.Parameters.AddWithValue("@Now", DateTime.UtcNow.ToString("O", System.Globalization.CultureInfo.InvariantCulture));
-        using (SqliteDataReader reader = command.ExecuteReader())
-        {
-            return reader.Read();
-        }
-    }
+    return path.Equals("/api/Session", StringComparison.OrdinalIgnoreCase);
 }
+
+public partial class Program { }
