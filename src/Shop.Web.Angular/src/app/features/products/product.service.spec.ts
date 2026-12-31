@@ -50,6 +50,20 @@ describe('ProductService', () => {
     http.verify();
   });
 
+  it('loads the full product options list for order item selection', async () => {
+    const { service, http } = setup();
+
+    const promise = service.getOptions();
+    const request = http.expectOne('/api/Product/options');
+    expect(request.request.method).toBe('GET');
+    request.flush([{ id: 12, name: 'Product 12', quantity: 5, price: 18 }]);
+
+    await expect(promise).resolves.toEqual([
+      { id: 12, name: 'Product 12', quantity: 5, price: 18 },
+    ]);
+    http.verify();
+  });
+
   it('sends create, update and delete requests to the product endpoints', async () => {
     const { service, http } = setup();
     const payload = { name: 'Widget', quantity: 3, price: 12.5 };

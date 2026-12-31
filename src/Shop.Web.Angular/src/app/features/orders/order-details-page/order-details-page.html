@@ -1,0 +1,159 @@
+<div class="page">
+  <a class="order-back" routerLink="/orders">
+    <i class="pi pi-arrow-left" aria-hidden="true"></i>
+    <span>{{ i18n.t('orders.backToList') }}</span>
+  </a>
+
+  <app-page-header
+    icon="pi pi-file"
+    [title]="titleText()"
+    [subtitle]="detailSubtitle()"
+  />
+
+  @if (notFound()) {
+    <section class="orders-card order-state-card">
+      <div class="order-state">
+        <span class="order-state__icon">
+          <i class="pi pi-search" aria-hidden="true"></i>
+        </span>
+        <p class="order-state__text">{{ i18n.t('orders.notFound') }}</p>
+        <a class="order-back" routerLink="/orders">
+          <i class="pi pi-arrow-left" aria-hidden="true"></i>
+          <span>{{ i18n.t('orders.backToList') }}</span>
+        </a>
+      </div>
+    </section>
+  } @else if (loadError(); as message) {
+    <section class="orders-card order-state-card">
+      <div class="orders-alert" role="alert">
+        <p-message severity="error" styleClass="orders-alert__message">{{ message }}</p-message>
+        <p-button
+          [label]="i18n.t('orders.retry')"
+          icon="pi pi-refresh"
+          [outlined]="true"
+          (onClick)="retry()"
+        />
+      </div>
+    </section>
+  } @else if (loading()) {
+    <section class="orders-card order-state-card">
+      <div class="order-state" role="status" aria-live="polite">
+        <i class="pi pi-spin pi-spinner order-state__spinner" aria-hidden="true"></i>
+        <p class="order-state__text">{{ i18n.t('orders.loading') }}</p>
+      </div>
+    </section>
+  } @else if (order()) {
+    <section class="orders-card">
+      <div class="orders-section-header">
+        <h3>{{ i18n.t('orders.itemsTitle') }}</h3>
+      </div>
+
+      <div class="orders-table">
+        <p-table
+          [value]="groupedItems()"
+          [tableStyle]="{ 'min-width': '560px' }"
+          styleClass="orders-table__grid"
+          [attr.aria-label]="i18n.t('orders.itemsTableLabel')"
+        >
+          <ng-template #header>
+            <tr>
+              <th scope="col">{{ i18n.t('orders.column.product') }}</th>
+              <th scope="col" class="orders-col--number">{{ i18n.t('orders.column.quantity') }}</th>
+              <th scope="col" class="orders-col--number">{{ i18n.t('orders.column.price') }}</th>
+              <th scope="col" class="orders-col--number">{{ i18n.t('orders.column.total') }}</th>
+            </tr>
+          </ng-template>
+
+          <ng-template #body let-item>
+            <tr>
+              <td class="orders-cell--product">{{ itemProductLabel(item) }}</td>
+              <td class="orders-col--number">{{ item.quantity }}</td>
+              <td class="orders-col--number">{{ money(item.price) }}</td>
+              <td class="orders-col--number orders-cell--total">{{ lineValue(item) }}</td>
+            </tr>
+          </ng-template>
+
+          <ng-template #emptymessage>
+            <tr>
+              <td colspan="4">
+                <div class="orders-empty">
+                  <span class="orders-empty__icon">
+                    <i class="pi pi-list" aria-hidden="true"></i>
+                  </span>
+                  <p class="orders-empty__text">{{ i18n.t('orders.itemsEmpty') }}</p>
+                </div>
+              </td>
+            </tr>
+          </ng-template>
+        </p-table>
+
+        <div class="orders-summary">
+          <span class="orders-summary__count">{{ i18n.t('orders.itemsCount', { count: itemsCount() }) }}</span>
+          <span class="orders-summary__sum">
+            <span>{{ i18n.t('orders.sum') }}:</span>
+            <strong>{{ orderSumText() }}</strong>
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <section class="orders-card order-add-card">
+      <div class="order-add-head">
+        <h3>{{ i18n.t('orders.addItemTitle') }}</h3>
+        <p class="order-add-note">{{ i18n.t('orders.addItemNote') }}</p>
+      </div>
+
+      @if (addError(); as message) {
+        <p-message severity="error" styleClass="order-add-error">{{ message }}</p-message>
+      }
+
+      @if (!hasProducts()) {
+        <p class="order-add-empty">{{ i18n.t('orders.noProducts') }}</p>
+      } @else {
+        <form class="order-add-form" [formGroup]="addForm" (ngSubmit)="submitAddItem()" novalidate>
+          <div class="order-add-field order-add-field--product">
+            <label for="order-item-product">{{ i18n.t('orders.productLabel') }}</label>
+            <p-select
+              inputId="order-item-product"
+              formControlName="productId"
+              [options]="productOptions()"
+              optionLabel="label"
+              optionValue="id"
+              [filter]="true"
+              filterBy="label"
+              [placeholder]="i18n.t('orders.productPlaceholder')"
+              [invalid]="productControl.touched && productControl.invalid"
+            />
+            @if (productControl.touched && productControl.invalid) {
+              <small class="order-add-validation">{{ i18n.t('orders.validation.productRequired') }}</small>
+            }
+          </div>
+
+          <div class="order-add-field order-add-field--quantity">
+            <label for="order-item-quantity">{{ i18n.t('orders.quantityLabel') }}</label>
+            <p-inputnumber
+              inputId="order-item-quantity"
+              formControlName="quantity"
+              [useGrouping]="false"
+              [maxFractionDigits]="0"
+              [allowEmpty]="true"
+              [placeholder]="i18n.t('orders.quantityPlaceholder')"
+            />
+            @if (quantityControl.touched && quantityControl.invalid) {
+              <small class="order-add-validation">{{ i18n.t(quantityErrorKey()) }}</small>
+            }
+          </div>
+
+          <div class="order-add-actions">
+            <p-button
+              type="submit"
+              [label]="adding() ? i18n.t('orders.adding') : i18n.t('orders.addButton')"
+              [icon]="adding() ? 'pi pi-spin pi-spinner' : 'pi pi-plus'"
+              [disabled]="adding()"
+            />
+          </div>
+        </form>
+      }
+    </section>
+  }
+</div>

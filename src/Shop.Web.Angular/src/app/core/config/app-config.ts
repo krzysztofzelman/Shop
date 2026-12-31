@@ -3,6 +3,9 @@ export const APP_CONFIG = {
   endpoints: {
     session: '/api/Session',
     products: '/api/Product',
+    productOptions: '/api/Product/options',
+    orders: '/api/Order',
+    orderItems: '/api/OrderItem',
   },
   storageKeys: {
     language: 'shop.lang',

@@ -55,6 +55,33 @@ public class ProductController : ControllerBase
         }
         return products;
     }
+
+    [HttpGet("options")]
+    public List<Product> GetProductOptions()
+    {
+        List<Product> products = new List<Product>();
+        string connectionString = _config.GetConnectionString("ShopDb") ?? "";
+
+        using (SqliteConnection connection = new SqliteConnection(connectionString))
+        {
+            connection.Open();
+            SqliteCommand command = connection.CreateCommand();
+            command.CommandText = "SELECT Id, Name, Quantity, Price FROM Products ORDER BY Id";
+            SqliteDataReader reader = command.ExecuteReader();
+            while (reader.Read())
+            {
+                products.Add(new Product
+                {
+                    Id = Convert.ToInt32(reader["Id"]),
+                    Name = Convert.ToString(reader["Name"]) ?? "",
+                    Quantity = Convert.ToInt32(reader["Quantity"]),
+                    Price = Convert.ToDecimal(reader["Price"])
+                });
+            }
+        }
+        return products;
+    }
+
     [HttpPost]
     public IActionResult AddProduct(Product newProduct)
     {

@@ -133,6 +133,40 @@ public sealed class ShopApiFactory : WebApplicationFactory<Program>
         return Convert.ToInt32(command.ExecuteScalar());
     }
 
+    public int SeedOrder(string date)
+    {
+        ShopDatabase.EnsureSchema(ConnectionString);
+        using SqliteConnection connection = new(ConnectionString);
+        connection.Open();
+        SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO Orders (Date) VALUES (@Date); SELECT last_insert_rowid();";
+        command.Parameters.AddWithValue("@Date", date);
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
+    public int SeedOrderItem(int orderId, int productId, int quantity, decimal price)
+    {
+        ShopDatabase.EnsureSchema(ConnectionString);
+        using SqliteConnection connection = new(ConnectionString);
+        connection.Open();
+        SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "INSERT INTO OrderItems (OrderId, ProductId, Quantity, Price) VALUES (@OrderId, @ProductId, @Quantity, @Price); SELECT last_insert_rowid();";
+        command.Parameters.AddWithValue("@OrderId", orderId);
+        command.Parameters.AddWithValue("@ProductId", productId);
+        command.Parameters.AddWithValue("@Quantity", quantity);
+        command.Parameters.AddWithValue("@Price", price);
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
+    public int CountOrderItems()
+    {
+        using SqliteConnection connection = new(ConnectionString);
+        connection.Open();
+        SqliteCommand command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM OrderItems";
+        return Convert.ToInt32(command.ExecuteScalar());
+    }
+
     public void SeedUserWithLegacySha256(string login, string password)
     {
         ShopDatabase.EnsureSchema(ConnectionString);

@@ -20,6 +20,11 @@ export class ProductService {
     return { items, total: this.readTotalCount(response, items.length) };
   }
 
+  async getOptions(): Promise<Product[]> {
+    const products = await firstValue(this.http.get<Product[]>(APP_CONFIG.endpoints.productOptions));
+    return products ?? [];
+  }
+
   async create(payload: ProductPayload): Promise<void> {
     await firstValue(this.http.post<void>(APP_CONFIG.endpoints.products, payload));
   }
