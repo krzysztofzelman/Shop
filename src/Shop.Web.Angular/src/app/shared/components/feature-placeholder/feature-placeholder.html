@@ -1,0 +1,10 @@
+<p-card styleClass="placeholder-card">
+  <div class="placeholder">
+    <span class="placeholder__icon">
+      <i [class]="icon()" aria-hidden="true"></i>
+    </span>
+    <p-tag [value]="i18n.t('shared.nextStage')" severity="secondary" [rounded]="true" />
+    <h3 class="placeholder__title">{{ title() }}</h3>
+    <p class="placeholder__text">{{ text() }}</p>
+  </div>
+</p-card>

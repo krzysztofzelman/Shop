@@ -9,3 +9,10 @@ database/
 *.db-wal
 *.db-shm
 *.db-journal
+
+# Angular frontend
+**/node_modules/
+src/Shop.Web.Angular/.angular/
+src/Shop.Web.Angular/dist/
+src/Shop.Web.Angular/out-tsc/
+src/Shop.Web.Angular/coverage/

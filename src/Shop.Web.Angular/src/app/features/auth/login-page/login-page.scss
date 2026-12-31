@@ -1,0 +1,117 @@
+:host {
+  display: block;
+}
+
+.login {
+  display: flex;
+  justify-content: center;
+  padding-top: 16px;
+}
+
+.login__card {
+  width: 100%;
+  max-width: 440px;
+  padding: 30px 30px 24px;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-lg);
+  box-shadow: var(--app-shadow-md);
+}
+
+.login__header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.login__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--app-radius-md);
+  background: var(--app-accent-soft);
+  color: var(--app-accent);
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.login__title {
+  font-size: 1.35rem;
+}
+
+.login__subtitle {
+  margin-top: 2px;
+  color: var(--app-text-muted);
+  font-size: 0.9rem;
+}
+
+.login__notice,
+.login__error {
+  display: block;
+  margin-bottom: 16px;
+}
+
+.login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.login__field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.login__field label {
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.login__field input {
+  width: 100%;
+}
+
+.login__password-control {
+  display: block;
+  width: 100%;
+}
+
+:host ::ng-deep .login__password-control .p-password-input {
+  width: 100%;
+}
+
+.login__validation {
+  color: var(--app-danger);
+  font-size: 0.78rem;
+}
+
+.login__submit {
+  margin-top: 4px;
+}
+
+.login__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.login__note i {
+  margin-top: 2px;
+  color: var(--app-success);
+}
+
+@media (max-width: 480px) {
+  .login__card {
+    padding: 24px 20px 20px;
+  }
+}

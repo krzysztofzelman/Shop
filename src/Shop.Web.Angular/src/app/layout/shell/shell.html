@@ -1,0 +1,26 @@
+<a class="skip-link" href="#main-content">{{ i18n.t('layout.skipToContent') }}</a>
+
+<div class="shell">
+  <aside class="shell__sidebar">
+    <app-sidebar />
+  </aside>
+
+  <p-drawer
+    [(visible)]="sidebarOpen"
+    position="left"
+    styleClass="shell-drawer"
+    [header]="i18n.t('app.name')"
+  >
+    <app-sidebar (navigate)="sidebarOpen.set(false)" />
+  </p-drawer>
+
+  <div class="shell__body">
+    <app-topbar (menuClick)="sidebarOpen.set(true)" />
+    <main id="main-content" class="shell__main" tabindex="-1">
+      <router-outlet />
+    </main>
+    <footer class="shell__footer">{{ i18n.t('layout.footer') }}</footer>
+  </div>
+</div>
+
+<p-toast position="top-right" />

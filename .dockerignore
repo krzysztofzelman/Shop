@@ -8,3 +8,10 @@ database/
 **/*.db-wal
 **/*.db-shm
 **/*.db-journal
+
+# Angular frontend
+**/node_modules
+**/.angular
+**/dist
+**/out-tsc
+**/coverage

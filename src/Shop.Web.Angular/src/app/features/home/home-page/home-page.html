@@ -1,0 +1,90 @@
+<div class="home">
+  <section class="home__hero">
+    <span class="home__eyebrow">{{ i18n.t('home.eyebrow') }}</span>
+    <h2 class="home__title">{{ i18n.t('home.title') }}</h2>
+    <p class="home__lead">{{ i18n.t('home.lead') }}</p>
+
+    <div class="home__actions">
+      @if (auth.isAuthenticated()) {
+        <a pButton routerLink="/products">
+          <i class="pi pi-box" aria-hidden="true"></i>
+          <span>{{ i18n.t('home.primaryAction') }}</span>
+        </a>
+        <a pButton [outlined]="true" routerLink="/orders">
+          <i class="pi pi-shopping-cart" aria-hidden="true"></i>
+          <span>{{ i18n.t('home.secondaryAction') }}</span>
+        </a>
+      } @else {
+        <a pButton routerLink="/login">
+          <i class="pi pi-sign-in" aria-hidden="true"></i>
+          <span>{{ i18n.t('home.signInAction') }}</span>
+        </a>
+        <a pButton [outlined]="true" routerLink="/products">
+          <i class="pi pi-box" aria-hidden="true"></i>
+          <span>{{ i18n.t('home.primaryAction') }}</span>
+        </a>
+      }
+    </div>
+  </section>
+
+  <section class="home__cards" aria-label="Modules">
+    <p-card styleClass="home-card">
+      <div class="home-card__header">
+        <span class="home-card__icon">
+          <i class="pi pi-box" aria-hidden="true"></i>
+        </span>
+        <h3 class="home-card__title">{{ i18n.t('home.productsTitle') }}</h3>
+      </div>
+      <p class="home-card__text">{{ i18n.t('home.productsText') }}</p>
+      <a class="home-card__link" routerLink="/products">
+        <span>{{ i18n.t('home.open') }}</span>
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </p-card>
+
+    <p-card styleClass="home-card">
+      <div class="home-card__header">
+        <span class="home-card__icon">
+          <i class="pi pi-shopping-cart" aria-hidden="true"></i>
+        </span>
+        <h3 class="home-card__title">{{ i18n.t('home.ordersTitle') }}</h3>
+      </div>
+      <p class="home-card__text">{{ i18n.t('home.ordersText') }}</p>
+      <a class="home-card__link" routerLink="/orders">
+        <span>{{ i18n.t('home.open') }}</span>
+        <i class="pi pi-arrow-right" aria-hidden="true"></i>
+      </a>
+    </p-card>
+  </section>
+
+  <section class="home__session">
+    <div class="home-session">
+      <div class="home-session__body">
+        <span class="home-session__label">{{ i18n.t('home.sessionTitle') }}</span>
+        @switch (auth.status()) {
+          @case ('authenticated') {
+            <p class="home-session__value">{{ i18n.t('home.sessionSignedIn', { login: auth.loginName() ?? '' }) }}</p>
+            @if (sessionExpiresText(); as expires) {
+              <p class="home-session__meta">{{ i18n.t('home.sessionExpires', { time: expires }) }}</p>
+            }
+          }
+          @case ('anonymous') {
+            <p class="home-session__value">{{ i18n.t('home.sessionGuest') }}</p>
+          }
+          @default {
+            <p class="home-session__value">{{ i18n.t('home.sessionUnknown') }}</p>
+          }
+        }
+      </div>
+      <p-tag
+        [value]="auth.isAuthenticated() ? i18n.t('auth.sessionActive') : i18n.t('auth.guest')"
+        [severity]="auth.isAuthenticated() ? 'success' : 'secondary'"
+        [rounded]="true"
+      />
+    </div>
+    <p class="home__notice">
+      <i class="pi pi-shield" aria-hidden="true"></i>
+      <span>{{ i18n.t('home.secureNotice') }}</span>
+    </p>
+  </section>
+</div>

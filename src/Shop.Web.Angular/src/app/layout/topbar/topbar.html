@@ -1,0 +1,71 @@
+<header class="topbar">
+  <div class="topbar__left">
+    <button
+      type="button"
+      class="topbar__menu"
+      (click)="openMenu()"
+      [attr.aria-label]="i18n.t('nav.openMenu')"
+    >
+      <i class="pi pi-bars" aria-hidden="true"></i>
+    </button>
+    <h1 class="topbar__title">{{ pageTitle() }}</h1>
+  </div>
+
+  <div class="topbar__right">
+    <div class="lang-switch" role="group" [attr.aria-label]="i18n.t('layout.language')">
+      <button
+        type="button"
+        class="lang-switch__button"
+        [class.is-active]="i18n.language() === 'pl'"
+        [attr.aria-pressed]="i18n.language() === 'pl'"
+        (click)="setLanguage('pl')"
+      >
+        PL
+      </button>
+      <button
+        type="button"
+        class="lang-switch__button"
+        [class.is-active]="i18n.language() === 'en'"
+        [attr.aria-pressed]="i18n.language() === 'en'"
+        (click)="setLanguage('en')"
+      >
+        EN
+      </button>
+    </div>
+
+    <p-button
+      [icon]="theme.isDark() ? 'pi pi-sun' : 'pi pi-moon'"
+      [text]="true"
+      [rounded]="true"
+      [ariaLabel]="i18n.t(theme.isDark() ? 'layout.switchToLight' : 'layout.switchToDark')"
+      (onClick)="theme.toggle()"
+    />
+
+    @if (auth.isAuthenticated()) {
+      <button
+        type="button"
+        class="user-chip"
+        (click)="userMenu.toggle($event)"
+        [attr.aria-label]="i18n.t('layout.userMenu')"
+        aria-haspopup="true"
+      >
+        <span class="user-chip__avatar">
+          <i class="pi pi-user" aria-hidden="true"></i>
+        </span>
+        <span class="user-chip__meta">
+          <span class="user-chip__login">{{ auth.loginName() }}</span>
+          <span class="user-chip__status">{{ i18n.t('auth.sessionActive') }}</span>
+        </span>
+        <i class="pi pi-angle-down user-chip__chevron" aria-hidden="true"></i>
+      </button>
+      <p-menu #userMenu [model]="userMenuItems()" [popup]="true" appendTo="body" />
+    } @else {
+      <p-button
+        [label]="i18n.t('auth.login')"
+        icon="pi pi-sign-in"
+        [outlined]="true"
+        (onClick)="openLogin()"
+      />
+    }
+  </div>
+</header>

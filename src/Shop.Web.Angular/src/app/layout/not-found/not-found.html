@@ -1,0 +1,12 @@
+<section class="not-found" aria-labelledby="not-found-title">
+  <span class="not-found__icon">
+    <i class="pi pi-compass" aria-hidden="true"></i>
+  </span>
+  <span class="not-found__code">{{ i18n.t('notFound.code') }}</span>
+  <h2 id="not-found-title" class="not-found__title">{{ i18n.t('notFound.title') }}</h2>
+  <p class="not-found__text">{{ i18n.t('notFound.text') }}</p>
+  <a pButton class="not-found__action" routerLink="/">
+    <i class="pi pi-home" aria-hidden="true"></i>
+    <span>{{ i18n.t('notFound.backHome') }}</span>
+  </a>
+</section>

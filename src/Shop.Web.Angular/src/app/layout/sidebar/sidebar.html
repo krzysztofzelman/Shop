@@ -1,0 +1,44 @@
+<div class="sidebar">
+  <a class="sidebar__brand" routerLink="/" (click)="onNavigate()">
+    <span class="sidebar__mark" aria-hidden="true">S</span>
+    <span class="sidebar__brand-text">
+      <span class="sidebar__name">{{ i18n.t('app.name') }}</span>
+      <span class="sidebar__tagline">{{ i18n.t('app.tagline') }}</span>
+    </span>
+  </a>
+
+  <nav class="sidebar__nav" [attr.aria-label]="i18n.t('nav.section')">
+    <span class="sidebar__section">{{ i18n.t('nav.section') }}</span>
+    <ul class="sidebar__list">
+      <li>
+        <a
+          class="sidebar__link"
+          routerLink="/"
+          routerLinkActive="is-active"
+          [routerLinkActiveOptions]="{ exact: true }"
+          (click)="onNavigate()"
+        >
+          <i class="pi pi-home" aria-hidden="true"></i>
+          <span>{{ i18n.t('nav.home') }}</span>
+        </a>
+      </li>
+      <li>
+        <a class="sidebar__link" routerLink="/products" routerLinkActive="is-active" (click)="onNavigate()">
+          <i class="pi pi-box" aria-hidden="true"></i>
+          <span>{{ i18n.t('nav.products') }}</span>
+        </a>
+      </li>
+      <li>
+        <a class="sidebar__link" routerLink="/orders" routerLinkActive="is-active" (click)="onNavigate()">
+          <i class="pi pi-shopping-cart" aria-hidden="true"></i>
+          <span>{{ i18n.t('nav.orders') }}</span>
+        </a>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="sidebar__footer">
+    <span class="sidebar__footer-mark"><i class="pi pi-shield" aria-hidden="true"></i></span>
+    <span>Angular · .NET</span>
+  </div>
+</div>

@@ -1,0 +1,80 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 0;
+  z-index: 1000;
+  padding: 10px 16px;
+  border-radius: 0 0 var(--app-radius-sm) 0;
+  background: var(--app-surface);
+  color: var(--app-text);
+  font-weight: 600;
+  box-shadow: var(--app-shadow-md);
+}
+
+.skip-link:focus {
+  left: 0;
+}
+
+.shell {
+  display: flex;
+  min-height: 100vh;
+  background: var(--app-bg);
+}
+
+.shell__sidebar {
+  display: none;
+  width: var(--app-sidebar-width);
+  flex-shrink: 0;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+}
+
+.shell__body {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 100vh;
+}
+
+.shell__main {
+  flex: 1;
+  width: 100%;
+  max-width: 1280px;
+  margin: 0 auto;
+  padding: 28px 32px 36px;
+}
+
+.shell__main:focus {
+  outline: none;
+}
+
+.shell__footer {
+  padding: 16px 32px;
+  border-top: 1px solid var(--app-border);
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  text-align: center;
+}
+
+@media (min-width: 1025px) {
+  .shell__sidebar {
+    display: block;
+  }
+}
+
+@media (max-width: 1024px) {
+  .shell__main {
+    padding: 22px 18px 28px;
+  }
+
+  .shell__footer {
+    padding: 14px 18px;
+  }
+}
